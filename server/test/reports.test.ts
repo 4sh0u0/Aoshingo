@@ -734,8 +734,7 @@ describe("schema 4 storage and the clock check", () => {
   });
 
   it("stores clock_ok 1 within 2000 ms of the server's clock and 0 beyond", async () => {
-    const at = await createContext();
-    at.clock.ms = Date.UTC(2026, 10, 12, 3, 0, 0, 500);
+    const at = await createContext({}, Date.UTC(2026, 10, 12, 3, 0, 0, 500));
     const { token: fresh } = await makeToken(at);
     const cases: [number, number][] = [
       [0, 1],
@@ -756,8 +755,7 @@ describe("schema 4 storage and the clock check", () => {
   it("compares sentAt with the time the request arrived, before the body was read", async () => {
     // The clock moves on while the body streams in; the check uses the time the handler started.
     let clockMs = Date.UTC(2026, 10, 12, 3, 0, 0);
-    const at = await createContext();
-    at.clock.ms = clockMs;
+    const at = await createContext({}, clockMs);
     const app = createApp({ attestationRootForTesting: at.pki.rootDer, now: () => clockMs });
     const { token: fresh } = await makeToken(at);
     const body = new TextEncoder().encode(JSON.stringify({ ...exampleReport4(at.clock.seconds), sentAt: clockMs }));

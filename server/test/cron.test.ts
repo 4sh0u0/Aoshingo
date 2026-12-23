@@ -30,8 +30,7 @@ let context: TestContext;
 
 beforeEach(async () => {
   await resetDatabase();
-  context = await createContext();
-  context.clock.ms = NOW;
+  context = await createContext({}, NOW);
 });
 
 function raw(id: string, messageType: number): string {
@@ -457,8 +456,7 @@ describe("scheduled retention job", () => {
   });
 
   it("honours RETENTION_DAYS", async () => {
-    const shortRetention = await createContext({ RETENTION_DAYS: "1" });
-    shortRetention.clock.ms = NOW;
+    const shortRetention = await createContext({ RETENTION_DAYS: "1" }, NOW);
     await storeReport(env.DB, report(NOW - 2 * DAY_MS), NOW - 2 * DAY_MS);
     await storeReport(env.DB, report(NOW - DAY_MS), NOW - DAY_MS);
     await shortRetention.app.scheduled(
@@ -551,8 +549,7 @@ describe("App Attest key retention", () => {
 });
 
 async function runCronAt(ms: number): Promise<void> {
-  const at = await createContext();
-  at.clock.ms = ms;
+  const at = await createContext({}, ms);
   await at.app.scheduled(createScheduledController({ cron: "0 18 * * *" }), at.env, createExecutionContext());
 }
 
