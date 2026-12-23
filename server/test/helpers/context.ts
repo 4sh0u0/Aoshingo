@@ -47,8 +47,13 @@ export interface TestContext {
   fetch(request: Request): Promise<Response>;
 }
 
-export async function createContext(overrides: Partial<Env> = {}): Promise<TestContext> {
-  const clock = new Clock();
+/**
+ * `nowMs` starts the clock, and the fake PKI's certificates are valid around it. Pass the fixed
+ * time a test runs at here instead of setting `clock.ms` afterwards: certificates made for the
+ * real time are not yet valid at a fixed time more than 30 days before it.
+ */
+export async function createContext(overrides: Partial<Env> = {}, nowMs: number = Date.now()): Promise<TestContext> {
+  const clock = new Clock(nowMs);
   const pki = await createFakePki(clock.ms);
   const reportsLimiter = new FakeRateLimiter();
   const authLimiter = new FakeRateLimiter();

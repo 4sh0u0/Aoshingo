@@ -38,8 +38,7 @@ let context: TestContext;
 
 beforeEach(async () => {
   await resetDatabase();
-  context = await createContext();
-  context.clock.ms = NOW;
+  context = await createContext({}, NOW);
 });
 
 /** Unix ms of a JST wall-clock time on `date` (YYYY-MM-DD). */
